@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Fuddy Ai</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_chef">Chef AI</string>
+    <string name="nav_cookbook">Cookbook</string>
+    <string name="image1_description">Frosted Cupcake</string>
+    <string name="image2_description">Chocolate Chip Cookies</string>
+    <string name="image3_description">Berry Layer Cake</string>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "137343957928",
+    "project_id": "com-example-fuddyai-570bb",
+    "storage_bucket": "com-example-fuddyai-570bb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:137343957928:android:a0bb2522adcc46b3ccfb9d",
+        "android_client_info": {
+          "package_name": "com.example.fuddyai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4dwTsZeIEz1A8FoNMKIbSNsQoc22udQQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
