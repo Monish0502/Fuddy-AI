@@ -76,12 +76,14 @@ class FirebaseFoodAiService(
         customPrompt: String
     ): AiAnalysisResult {
         val prompt = buildScanPrompt(mode, dietaryFilters, customPrompt)
-        val response = structuredModel.generateContent(
-            content {
-                image(bitmap)
-                text(prompt)
-            }
-        )
+        val response = runAiCall {
+            structuredModel.generateContent(
+                content {
+                    image(bitmap)
+                    text(prompt)
+                }
+            )
+        }
         val raw = response.text?.trim().orEmpty()
         if (raw.isEmpty()) {
             throw IllegalStateException("Empty response from Gemini.")
@@ -99,7 +101,9 @@ class FirebaseFoodAiService(
 
     override suspend fun generateRecipe(request: RecipeGenerationRequest): Recipe {
         val prompt = buildGeneratorPrompt(request)
-        val response = structuredModel.generateContent(prompt)
+        val response = runAiCall {
+            structuredModel.generateContent(prompt)
+        }
         val raw = response.text?.trim().orEmpty()
         if (raw.isEmpty()) {
             throw IllegalStateException("Empty response from Gemini.")
@@ -113,6 +117,24 @@ class FirebaseFoodAiService(
     }
 
     internal companion object {
+        internal suspend inline fun <T> runAiCall(block: () -> T): T {
+            return try {
+                block()
+            } catch (e: Exception) {
+                val msg = e.localizedMessage.orEmpty()
+                if (msg.contains("App Check", ignoreCase = true) ||
+                    msg.contains("appcheck", ignoreCase = true)
+                ) {
+                    throw IllegalStateException(
+                        "Firebase App Check rejected this debug APK ($msg). " +
+                            "In Firebase Console -> App Check -> APIs -> Firebase AI Logic, " +
+                            "either set enforcement to Unenforced for testing, or add your Logcat debug token under Apps -> Manage debug tokens.",
+                        e
+                    )
+                }
+                throw e
+            }
+        }
         fun buildScanPrompt(
             mode: ScanMode,
             dietaryFilters: List<DietaryFilter>,
@@ -230,7 +252,9 @@ private class FirebaseChefChatSession(
             }
             text(text)
         }
-        val response = chat.sendMessage(promptContent)
+        val response = FirebaseFoodAiService.runAiCall {
+            chat.sendMessage(promptContent)
+        }
         return response.text?.trim().orEmpty().ifEmpty {
             throw IllegalStateException("Chef Fuddy did not return a reply. Please try again.")
         }
